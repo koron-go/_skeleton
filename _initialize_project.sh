@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
-set -eu
+set -euo pipefail
 
 CURDIR=$(cd $(dirname $0); pwd)
 ORGNAME=$(basename $(dirname ${CURDIR}))
@@ -32,15 +32,14 @@ if [ "$DRYRUN" = "yes" ] ; then
   exit 1
 fi
 
-#name=$1 ; shift
-
 grep -lr '{{\.\(Name\|Org\)}}' . | xargs sed -i.bak \
   -e "s/{{\.Name}}/${PROJNAME}/g" \
   -e "s/{{\.Org}}/${ORGNAME}/g" 
 find . -type f -name \*.bak | xargs rm
 
+cp _github/dependabot.yml .github/dependabot.yml
 if [ "$DELETE" = "yes" ] ; then
   rm -f $0
-  rm -rf .git
-  rm -f hash-embed list-repos
+  rm -rf .git _github tmp
+  rm -f hash-embed list-repos merge-gitignore.py
 fi
